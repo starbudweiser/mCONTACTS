@@ -1,0 +1,8 @@
+.DS_Store
+*.app
+Icon?
+.claude/
+dev/work/
+dev/archives/
+assets/*.iconset
+maquettes/
