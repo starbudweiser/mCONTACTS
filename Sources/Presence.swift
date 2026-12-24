@@ -23,7 +23,7 @@ final class Presence: NSObject, NSWindowDelegate {
     /// Silhouette en couleur, sans carré de fond : une personne et le trait d'une fiche.
     static func silhouette() -> NSImage {
         let i = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { _ in
-            NSColor(srgbRed: 0.596, green: 0.847, blue: 0.890, alpha: 1).setFill()
+            NSColor(srgbRed: 0.941, green: 0.396, blue: 0.584, alpha: 1).setFill()
             NSBezierPath(ovalIn: NSRect(x: 5.4, y: 1.6, width: 7.2, height: 7.2)).fill()
             let p = NSBezierPath(); p.move(to: NSPoint(x: 2, y: 16.4)); p.curve(to: NSPoint(x: 9, y: 10.2), controlPoint1: NSPoint(x: 2, y: 12.4), controlPoint2: NSPoint(x: 5, y: 10.2)); p.curve(to: NSPoint(x: 16, y: 16.4), controlPoint1: NSPoint(x: 13, y: 10.2), controlPoint2: NSPoint(x: 16, y: 12.4)); p.close(); p.fill()
             return true

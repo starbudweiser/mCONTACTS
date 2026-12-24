@@ -4,7 +4,7 @@ import SwiftUI
 
 enum Brand {
     static let name = "mCONTACTS"
-    static let color = Socle.dynamic(dark: (0.596, 0.847, 0.890, 1), light: (0.090, 0.435, 0.502, 1))
+    static let color = Socle.dynamic(dark: (0.941, 0.396, 0.584, 1), light: (0.761, 0.145, 0.361, 1))   // framboise de l'icône
 }
 enum R { static let panel: CGFloat = 14, button: CGFloat = 9, field: CGFloat = 18, row: CGFloat = 10.5, sheet: CGFloat = 26 }
 extension Color {

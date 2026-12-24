@@ -21,7 +21,7 @@ for f in Socle.swift InterfaceZoom.swift TitleBand.swift; do [ -f "$SOCLE/$f" ] 
 for f in Updater.swift UpdaterView.swift; do [ -f "$TOOLS/shared/$f" ] && cp "$TOOLS/shared/$f" "Sources/$f"; done
 # Dépôt public : aucune mention personnelle dans les fichiers communs recopiés
 sed -i '' -e "s/St[^ ]\{1,3\}phan/l'auteur/g" Sources/{Socle,InterfaceZoom,TitleBand,Updater,UpdaterView}.swift
-[ -f assets/mCONTACTS.icns ] || ./assets/make_icon.sh
+[ -f assets/mCONTACTS.icns ] && [ -f assets/compile/Assets.car ] || ./assets/make_icon.sh
 
 mkdir -p "$OBJ" "$APP/Contents/MacOS" "$APP/Contents/Resources"
 ARCHS=(arm64); [ -n "${UNIVERSAL:-}" ] && ARCHS=(arm64 x86_64)
@@ -34,6 +34,7 @@ lipo -create $SLICES -output "$APP/Contents/MacOS/mCONTACTS"
 
 sed -e "s/__ID__/$ID/g" -e "s/__NAME__/$NAME/g" -e "s/__VERSION__/$VERSION/g" -e "s/__BUILD__/$BUILD/g" Resources/Info.plist > "$APP/Contents/Info.plist"
 cp assets/mCONTACTS.icns "$APP/Contents/Resources/AppIcon.icns"
+cp assets/compile/Assets.car "$APP/Contents/Resources/"
 cp -R Resources/fonts "$APP/Contents/Resources/"
 for l in Resources/*.lproj; do cp -R "$l" "$APP/Contents/Resources/"; done
 "$TOOLS/sign_app.sh" "$APP"
