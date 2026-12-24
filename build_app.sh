@@ -20,7 +20,7 @@ DEST="${MCONTACTS_INSTALL_DIR:-$HOME/Applications/Applications Personnelles}"
 for f in Socle.swift InterfaceZoom.swift TitleBand.swift; do [ -f "$SOCLE/$f" ] && cp "$SOCLE/$f" "Sources/$f"; done
 for f in Updater.swift UpdaterView.swift; do [ -f "$TOOLS/shared/$f" ] && cp "$TOOLS/shared/$f" "Sources/$f"; done
 # Dépôt public : aucune mention personnelle dans les fichiers communs recopiés
-sed -i '' -e "s/St.phan/l'auteur/g" Sources/{Socle,InterfaceZoom,TitleBand,Updater,UpdaterView}.swift
+sed -i '' -e "s/St[^ ]\{1,3\}phan/l'auteur/g" Sources/{Socle,InterfaceZoom,TitleBand,Updater,UpdaterView}.swift
 [ -f assets/mCONTACTS.icns ] || ./assets/make_icon.sh
 
 mkdir -p "$OBJ" "$APP/Contents/MacOS" "$APP/Contents/Resources"
