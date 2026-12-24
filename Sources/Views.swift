@@ -8,6 +8,8 @@ struct ZoomedRoot: View {
 
 struct RootView: View {
     @ObservedObject var m = AppModel.shared
+    static let sidebarWidth = 270.0
+    @AppStorage("largeurBarre") private var sidebar = RootView.sidebarWidth
     var body: some View {
         VStack(spacing: 0) {
             TitleBand(name: Brand.name).overlay(alignment: .trailing) {
@@ -21,8 +23,9 @@ struct RootView: View {
         }.background(Socle.C.bg).ignoresSafeArea(.container, edges: .top).id(L.code)
     }
     private var content: some View {
-        HStack(spacing: 8) {
-            Sidebar().frame(width: 220)
+        HStack(spacing: 0) {
+            Sidebar().frame(width: sidebar)
+            ColumnHandle(width: $sidebar, range: 200...380, standard: Self.sidebarWidth)
             VStack(spacing: 8) {
                 CommandBar(pop: false).panel()
                 HStack(spacing: 8) {
@@ -39,6 +42,26 @@ struct RootView: View {
                 }
             }
         }.padding(8)
+    }
+}
+
+/// Poignée entre deux colonnes : glisser pour régler, double-clic pour la largeur d'origine.
+struct ColumnHandle: View {
+    @Binding var width: Double
+    let range: ClosedRange<Double>, standard: Double
+    @State private var start: Double?
+    @State private var over = false
+    var body: some View {
+        Capsule().fill(over || start != nil ? Socle.C.accent : .clear).frame(width: 2).padding(.vertical, 14)
+            .frame(width: 8).frame(maxHeight: .infinity).contentShape(Rectangle())
+            .onHover { over = $0; if $0 { NSCursor.resizeLeftRight.push() } else { NSCursor.pop() } }
+            .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global).onChanged { g in
+                let from = start ?? width; start = from
+                width = min(range.upperBound, max(range.lowerBound, (from + g.translation.width / AppModel.shared.shownZoom).rounded()))
+            }.onEnded { _ in start = nil })
+            .onTapGesture(count: 2) { width = standard }
+            .accessibilityElement().accessibilityLabel(L.t("a11y.column")).accessibilityValue("\(Int(width))")
+            .accessibilityAdjustableAction { width = min(range.upperBound, max(range.lowerBound, width + ($0 == .increment ? 20 : -20))) }
     }
 }
 
@@ -102,7 +125,7 @@ struct Sidebar: View {
         HoverRow { over in
             HStack(spacing: 10) {
                 Image(systemName: icon).font(.system(size: 13)).frame(width: 16)
-                Text(t).f(13, on ? .semibold : .regular).lineLimit(2).help(t); Spacer(minLength: 4)
+                Text(t).f(13, on ? .semibold : .regular).lineLimit(m.settings.textSize > 1 ? 2 : 1).help(t); Spacer(minLength: 4)
                 if let count { Text("\(count)").f(12).monospacedDigit().foregroundStyle(on ? Socle.C.text : Socle.C.textMuted) }
             }.foregroundStyle(on ? Socle.C.textStrong : Socle.C.text).padding(.horizontal, 10).frame(minHeight: 30)
                 .background { if on { RoundedRectangle(cornerRadius: R.row, style: .continuous).fill(Socle.C.surfaceSelected).matchedGeometryEffect(id: "pastille", in: ns) } else if over { RoundedRectangle(cornerRadius: R.row, style: .continuous).fill(Socle.C.surfaceHover) } }

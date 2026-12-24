@@ -10,7 +10,7 @@ final class MainWindow: ZoomableWindow {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     static var shared: AppDelegate?
-    static let base = NSSize(width: 1160, height: 720), least = NSSize(width: 980, height: 640)
+    static let base = NSSize(width: 1160, height: 720), least = NSSize(width: 1040, height: 640)
     static let isQuiet = CommandLine.arguments.contains("--quiet")   // essais : fenêtre derrière le travail, sans focus
     static let isCapture = CommandLine.arguments.contains("--capture")
     static let isDemo = CommandLine.arguments.contains("--demo")     // carnet fictif en mémoire

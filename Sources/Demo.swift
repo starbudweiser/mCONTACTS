@@ -49,6 +49,10 @@ enum Demo {
         m.settings = s; L.force(s.language); Fonts.apply(s.legible)
         m.local = LocalData(favorites: ["cam", "eli", "lea", "nad"], recents: ["cam": now, "lea": now - 60, "ant": now - 120, "ine": now - 180], notes: ["cam": "24/11/2026 : préfère être appelée le matin."],
                             smart: [SmartList(id: "ly", name: "À Lyon", rules: [Rule(field: .address, value: "Lyon")]), SmartList(id: "sm", name: "Sans e-mail", rules: [Rule(field: .email, contains: false)])])
+        // Noms de listes longs, pour vérifier la barre latérale.
+        if ProcessInfo.processInfo.environment["MCONTACTS_LONG"] != nil, let d = m.backend as? DemoBackend {
+            for n in ["Professionnel Clement D.", "Professionnel Paca", "Professionnel Twin Sails", "Professionnel Portage", "Professionnel Riera"] { d.createGroup(n, account: nil) }
+        }
         m.book = m.backend is DemoBackend ? (m.backend as! DemoBackend).book : Book(); m.selected = "cam"; m.loaded = true
     }
     static func capture(_ screen: String, _ theme: String, _ path: String) -> Never {
