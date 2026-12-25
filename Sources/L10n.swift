@@ -91,6 +91,8 @@ enum L {
         "back": ["Retour", "Back", "Volver", "Indietro"],
         "edit": ["Modifier la fiche", "Edit contact", "Editar la ficha", "Modifica scheda"],
         "edit.delete": ["Supprimer la fiche", "Delete contact", "Eliminar la ficha", "Elimina scheda"],
+        "card.addTo": ["Ajouter à la liste", "Add to list", "Añadir a la lista", "Aggiungi all’elenco"],
+        "card.takeOut": ["Retirer de « %@ »", "Remove from “%@”", "Quitar de «%@»", "Rimuovi da «%@»"],
         "edit.add": ["Ajouter", "Add", "Añadir", "Aggiungi"],
         "fav.add": ["Ajouter aux favoris", "Add to favorites", "Añadir a favoritos", "Aggiungi ai preferiti"],
         "fav.remove": ["Retirer des favoris", "Remove from favorites", "Quitar de favoritos", "Rimuovi dai preferiti"],
@@ -156,6 +158,10 @@ enum L {
         "t.fav": ["%@ est dans vos favoris", "%@ is in your favorites", "%@ está en sus favoritos", "%@ è nei preferiti"],
         "t.newHint": ["Tapez un nom, un numéro ou un e-mail, puis ↩", "Type a name, number or email, then ↩", "Escriba un nombre, un número o un correo y pulse ↩", "Scrivi un nome, un numero o un’e-mail, poi ↩"],
         "t.list": ["Liste créée : %@", "List created: %@", "Lista creada: %@", "Elenco creato: %@"],
+        "t.added": ["%@ : ajout à la liste %@", "%@ added to %@", "%@ se ha añadido a la lista %@", "%@: aggiunta all’elenco %@"],
+        "t.moved": ["%@ : de la liste %@ à la liste %@", "%@ moved from %@ to %@", "%@: de la lista %@ a la lista %@", "%@: dall’elenco %@ all’elenco %@"],
+        "t.already": ["%@ est déjà dans la liste %@", "%@ is already in %@", "%@ ya está en la lista %@", "%@ è già nell’elenco %@"],
+        "t.out": ["%@ ne fait plus partie de la liste %@", "%@ removed from %@", "%@ ya no está en la lista %@", "%@ non è più nell’elenco %@"],
         "t.name": ["Un nom ou une société est nécessaire.", "A name or company is needed.", "Hace falta un nombre o una empresa.", "Serve un nome o un’azienda."],
         "t.birthday": ["Anniversaire : écrivez jour/mois, par exemple 27/12.", "Birthday: write day/month, for example 27/12.", "Cumpleaños: escriba día/mes, por ejemplo 27/12.", "Compleanno: scrivi giorno/mese, per esempio 27/12."],
         "t.noApp": ["Impossible d’ouvrir l’appli choisie dans les réglages.", "Could not open the app chosen in Settings.", "No se pudo abrir la app elegida en Ajustes.", "Impossibile aprire l’app scelta nelle impostazioni."],
@@ -250,6 +256,7 @@ enum L {
         "err.noteLock": ["Cette fiche porte une note, et macOS bloque alors sa modification. Autorisez mCONTACTS à contrôler Contacts dans Confidentialité et sécurité, Automatisation, puis réessayez.", "This contact has a note, and macOS then blocks changes to it. Allow mCONTACTS to control Contacts in Privacy & Security, Automation, then try again.", "Esta ficha tiene una nota y macOS bloquea entonces su modificación. Permita que mCONTACTS controle Contactos en Privacidad y seguridad, Automatización, e inténtelo de nuevo.", "Questa scheda ha una nota e macOS ne blocca la modifica. Consenti a mCONTACTS di controllare Contatti in Privacy e sicurezza, Automazione, poi riprova."],
         "err.check": ["Des fiches manquaient dans le groupe réuni. Les anciens groupes sont conservés.", "Contacts were missing from the merged group. The old groups were kept.", "Faltaban fichas en el grupo reunido. Los grupos anteriores se conservan.", "Mancavano schede nel gruppo unito. I vecchi gruppi sono conservati."],
         "err.noUndo": ["Aucun nettoyage à annuler.", "No cleanup to undo.", "Ninguna limpieza que deshacer.", "Nessuna pulizia da annullare."],
+        "err.assign": ["La fiche n’apparaît pas dans la liste %@. Réessayez.", "The contact does not appear in %@. Try again.", "La ficha no aparece en la lista %@. Inténtelo de nuevo.", "La scheda non compare nell’elenco %@. Riprova."],
         "err.otherAccount": ["Ces listes sont dans un autre compte que la fiche : %@.", "These lists are in a different account from the contact: %@.", "Estas listas están en otra cuenta: %@.", "Questi elenchi sono in un altro account: %@."],
     ]
 }

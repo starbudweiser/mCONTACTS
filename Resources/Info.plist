@@ -23,5 +23,10 @@
 	<key>NSPrincipalClass</key><string>NSApplication</string>
 	<key>NSSupportsAutomaticTermination</key><false/>
 	<key>NSSupportsSuddenTermination</key><false/>
+	<key>UTExportedTypeDeclarations</key><array><dict>
+		<key>UTTypeIdentifier</key><string>fr.stephan.mcontacts.fiche</string>
+		<key>UTTypeDescription</key><string>mCONTACTS contact</string>
+		<key>UTTypeConformsTo</key><array><string>public.data</string></array>
+	</dict></array>
 </dict>
 </plist>

@@ -82,6 +82,14 @@ enum StoreTest {
             ok("enregistrement", try b.loadRaw().people.first { $0.id == p.id }.map { $0.job == "Pédiatre" && $0.emails.count == 2 && $0.phones == p.phones } ?? false)
             let g = now.groups.first { $0.name == "Anciens" }!; try b.setGroups(p.id, [g.id])
             let after = try b.loadRaw(); ok("groupes d'une fiche", after.groups.filter { $0.members.contains(p.id) }.map(\.name) == ["Anciens"])
+            // Glisser-déposer, y compris une fiche annotée
+            let to = now.groups.first { $0.name == "Clients" }!
+            func held(_ g: ContactGroup, _ x: String) throws -> Bool { try b.loadRaw().groups.first { $0.id == g.id }!.members.contains(x) }
+            try b.assign(p.id, to: to.id, from: g.id); ok("fiche déplacée d'une liste à l'autre", try held(to, p.id) && !held(g, p.id))
+            try b.assign(p.id, to: g.id, from: nil); ok("fiche ajoutée sans quitter la première", try held(to, p.id) && held(g, p.id))
+            let text = try Notes.read([c.id])[c.id]!; try b.assign(c.id, to: g.id, from: nil); try b.assign(c.id, to: to.id, from: g.id)
+            ok("fiche annotée déplacée, note intacte", try held(to, c.id) && !held(g, c.id) && !text.isEmpty && Notes.read([c.id])[c.id] == text)
+            try b.delete(c.id); ok("fiche annotée supprimée", try !b.loadRaw().people.contains { $0.id == c.id })
             let id = try b.create(CommandParser.newPerson("Zoé Martin", "0639985510", ""), account: nil); ok("création", try b.load().people.contains { $0.id == id && $0.name == "Zoé Martin" })
             try b.delete(id); ok("suppression", try !b.load().people.contains { $0.id == id })
         } catch { out.append("ÉCHEC  \(error.localizedDescription)") }

@@ -1,5 +1,6 @@
 // mCONTACTS : fenêtre principale, volet de la barre de menus et fiche.
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct ZoomedRoot: View {
     @ObservedObject var m = AppModel.shared
@@ -94,18 +95,39 @@ struct Messages: View {
     private func floating(_ r: CGFloat) -> some View { RoundedRectangle(cornerRadius: r, style: .continuous).fill(Socle.dynamic(dark: (0.1725, 0.1725, 0.1922, 1), light: (0.9686, 0.9451, 0.8902, 1))).overlay(RoundedRectangle(cornerRadius: r, style: .continuous).strokeBorder(Socle.C.border, lineWidth: 1)) }
 }
 
+extension UTType { static let contactCard = UTType(exportedAs: "fr.stephan.mcontacts.fiche") }
+/// Dépôt d'une fiche sur une ligne de la barre latérale. `copies` : la fiche s'ajoute sans quitter la liste affichée.
+struct CardDrop: DropDelegate {
+    @Binding var target: Nav?
+    let nav: Nav, copies: () -> Bool, action: (Person) -> Void
+    func validateDrop(info: DropInfo) -> Bool { info.hasItemsConforming(to: [.contactCard]) && AppModel.shared.dragged != nil }
+    func dropEntered(info: DropInfo) { target = nav }
+    func dropUpdated(info: DropInfo) -> DropProposal? { DropProposal(operation: copies() ? .copy : .move) }
+    func dropExited(info: DropInfo) { if target == nav { target = nil } }
+    func performDrop(info: DropInfo) -> Bool {
+        target = nil
+        guard let p = AppModel.shared.dragged else { return false }
+        AppModel.shared.dragged = nil; action(p); return true
+    }
+}
+
 struct Sidebar: View {
     @ObservedObject var m = AppModel.shared
+    @State private var target: Nav?
     @Namespace private var ns
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 0) {
-                    row(.all, "person"); row(.favorites, "star"); row(.recents, "clock"); row(.birthdays, "birthday.cake")
+                    row(.all, "person")
+                    row(.favorites, "star").onDrop(of: [.contactCard], delegate: CardDrop(target: $target, nav: .favorites, copies: { true }) { p in m.perform(.favorite, p) })
+                    row(.recents, "clock"); row(.birthdays, "birthday.cake")
                     Button { m.openClean() } label: { face(L.t("nav.clean"), "wand.and.stars", nil, false) }.buttonStyle(.plain)
                     head("nav.lists", "nav.newList") { m.sheet = .newList }
                     ForEach(m.book.groups.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }) { g in
-                        row(.group(g.id), "list.bullet").help(accounts > 1 ? m.title(.account(g.account)) : g.name).contextMenu {
+                        row(.group(g.id), "list.bullet").help(accounts > 1 ? m.title(.account(g.account)) : g.name)
+                            .onDrop(of: [.contactCard], delegate: CardDrop(target: $target, nav: .group(g.id), copies: { m.currentGroup == nil || NSEvent.modifierFlags.contains(.option) }) { p in m.assign(p, to: g, keep: NSEvent.modifierFlags.contains(.option)) })
+                            .contextMenu {
                             Menu(L.t("nav.mergeWith")) { ForEach(m.book.groups.filter { $0.id != g.id }) { o in Button("\(o.name) (\(m.title(.account(o.account))), \(o.members.count))") { m.merge(g, into: o) } } }.disabled(m.book.groups.count < 2)
                         }
                     }
@@ -127,7 +149,8 @@ struct Sidebar: View {
     }
     private func row(_ n: Nav, _ icon: String) -> some View {
         let on = m.query.isEmpty && m.nav == n
-        return Button { withAnimation(m.animated ? .spring(duration: 0.34, bounce: 0.15) : nil) { m.go(n) } } label: { face(m.title(n), icon, m.people(in: n).count, on) }.buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
+        return Button { withAnimation(m.animated ? .spring(duration: 0.34, bounce: 0.15) : nil) { m.go(n) } } label: { face(m.title(n), icon, m.people(in: n).count, on) }.buttonStyle(.plain)
+            .overlay { if target == n { RoundedRectangle(cornerRadius: R.row, style: .continuous).strokeBorder(Socle.C.accent, lineWidth: 2).allowsHitTesting(false) } }.accessibilityAddTraits(on ? .isSelected : [])
     }
     private func face(_ t: String, _ icon: String, _ count: Int?, _ on: Bool) -> some View {
         HoverRow { over in
@@ -235,6 +258,31 @@ struct PersonRow: View {
             }.padding(.horizontal, 10).frame(minHeight: 48)
                 .background(RoundedRectangle(cornerRadius: R.row, style: .continuous).fill(on ? Socle.C.surfaceSelected : over ? Socle.C.surfaceHover : .clear))
         }.onTapGesture { m.open(p, pop: pop) }.accessibilityElement(children: .combine).accessibilityAddTraits(.isButton).accessibilityAction { m.open(p, pop: pop) }
+            .modifier(CardActions(p: p, on: !pop))
+    }
+}
+/// Dans la fenêtre : la ligne se glisse vers une liste, et son menu propose les mêmes gestes.
+struct CardActions: ViewModifier {
+    @ObservedObject var m = AppModel.shared
+    let p: Person, on: Bool
+    func body(content: Content) -> some View {
+        if on {
+            content.onDrag {
+                m.dragged = p
+                let i = NSItemProvider(), id = Data(p.id.utf8)
+                i.registerDataRepresentation(forTypeIdentifier: UTType.contactCard.identifier, visibility: .ownProcess) { $0(id, nil); return nil }
+                return i
+            } preview: {
+                HStack(spacing: 8) { Avatar(p: p, size: 24); Text(p.name).f(13, .semibold).foregroundStyle(Socle.C.textStrong) }.padding(.horizontal, 10).padding(.vertical, 6).background(RoundedRectangle(cornerRadius: R.row, style: .continuous).fill(Socle.C.surfaceSelected))
+            }.contextMenu {
+                let here = m.currentGroup
+                Menu(L.t("card.addTo")) { ForEach(m.book.groups.filter { !$0.members.contains(p.id) }.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }) { g in Button(m.book.accounts.count > 1 ? "\(g.name) (\(m.title(.account(g.account))))" : g.name) { m.assign(p, to: g, keep: true) } } }.disabled(m.book.groups.allSatisfy { $0.members.contains(p.id) })
+                if let here, here.members.contains(p.id) { Button(L.t("card.takeOut", here.name)) { m.takeOut(p, of: here) } }
+                Divider()
+                Button(L.t("edit")) { m.open(p); m.sheet = .edit(p) }
+                Button(L.t("edit.delete"), role: .destructive) { m.remove(p) }
+            }
+        } else { content }
     }
 }
 func icon(_ a: Act) -> String { switch a { case .call: "phone"; case .message: "bubble.left"; case .mail: "envelope"; case .facetime: "video"; case .map: "mappin"; case .copy: "square.on.square"; case .favorite: "star" } }
@@ -252,9 +300,12 @@ struct CardView: View {
                     if !p.role.isEmpty { Text(p.role).f().foregroundStyle(Socle.C.textMuted).fixedSize(horizontal: false, vertical: true) }
                 }
                 Spacer(minLength: 0)
-                HStack(spacing: 6) {
+                VStack(alignment: .trailing, spacing: 6) {
+                    HStack(spacing: 6) {
                     Button { m.toggleFavorite(p) } label: { Image(systemName: fav ? "star.fill" : "star") }.buttonStyle(Square()).help(L.t(fav ? "fav.remove" : "fav.add")).accessibilityLabel(L.t(fav ? "fav.remove" : "fav.add"))
                     if !pop { Button { m.sheet = .edit(p) } label: { Image(systemName: "pencil") }.buttonStyle(Square()).help(L.t("edit")).accessibilityLabel(L.t("edit")) }
+                    }
+                    if !pop { Button { m.remove(p) } label: { Image(systemName: "trash") }.buttonStyle(Square()).help(L.t("edit.delete")).accessibilityLabel(L.t("edit.delete")) }
                 }.frame(maxHeight: .infinity, alignment: .top)
             }.fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) { ForEach([Act.call, .message, .mail, .facetime, .map], id: \.self) { big($0) } }.padding(.top, 16).padding(.bottom, 10)

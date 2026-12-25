@@ -16,6 +16,7 @@ mCONTACTS is a native macOS app for the contacts you already have in the Contact
 - Calls through your iPhone or FaceTime audio, messages through Messages, WhatsApp, Signal or Telegram, plus email, FaceTime and directions.
 - Menu bar panel with favorites, upcoming birthdays and recent contacts. ⌃⌥C opens it from any app.
 - Lists, smart lists with rules, birthday reminders, dated notes.
+- Drag a contact onto a list to add it. When you are viewing a list, the contact moves to the new one; hold ⌥ to keep it in both. Right-click a contact for the same actions, or to delete it.
 - Cleanup: merges duplicate groups and duplicate contacts, removes repeated details, spaces French phone numbers. Fixes that lose nothing are ticked; doubtful cases are left for you to review.
 - French, English, Spanish, Italian. Dark and sand themes, a highly legible font, text up to 150 %, interface from 90 to 150 %.
 

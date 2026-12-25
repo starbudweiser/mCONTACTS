@@ -72,6 +72,15 @@ enum SelfTest {
             ok("sauvegarde relue", back?.count == 1 && back?[0].familyName == "Ruiz" && back?[0].identifier == k.identifier)
         } catch { ok("sauvegarde relue : \(error)", false) }
 
+        // Glisser-déposer : déplacer, ajouter, refuser un autre compte sans rien retirer
+        let dd = DemoBackend(m), who = "cam", home = m.groups.first { $0.members.contains(who) }!
+        let other = m.groups.first { $0.account == home.account && !$0.members.contains(who) }!
+        let has = { (g: String) in dd.book.groups.first { $0.id == g }!.members.filter { $0 == who }.count }
+        try! dd.assign(who, to: other.id, from: nil); ok("ajout à une liste", has(other.id) == 1 && has(home.id) == 1)
+        try! dd.assign(who, to: home.id, from: other.id); ok("déplacement sans doublon", has(other.id) == 0 && has(home.id) == 1)
+        dd.book.groups.append(ContactGroup(id: "loin", name: "Loin", account: "autre", members: []))
+        ok("autre compte : refus, rien n'est retiré", (try? dd.assign(who, to: "loin", from: home.id)) == nil && has(home.id) == 1 && has("loin") == 0)
+
         var s = Settings(); s.write = .whatsapp
         ok("lien WhatsApp", Actions.url(.message, "06 39 98 14 27", text: "à & b", s)?.absoluteString == "whatsapp://send?phone=33639981427&text=%C3%A0%20%26%20b")
         ok("lien e-mail", Actions.url(.mail, "a@exemple.fr", text: "", s)?.absoluteString == "mailto:a@exemple.fr")

@@ -12,6 +12,8 @@ protocol ContactBackend: AnyObject, Sendable {
     func create(_ p: Person, account: String?) throws -> String
     func delete(_ id: String) throws
     func setGroups(_ person: String, _ groups: Set<String>) throws
+    /// Met la fiche dans la liste `to` ; avec `from`, la retire aussi de cette liste. Tout ou rien.
+    func assign(_ person: String, to: String, from: String?) throws
     func createGroup(_ name: String, account: String?) throws
     func clean(_ fixes: [Fix], progress: @escaping @Sendable (Int) -> Void) throws -> CleanResult
     var canUndoClean: Bool { get }
@@ -188,6 +190,20 @@ final class CNBackend: ContactBackend, @unchecked Sendable {
             }
         }
         if !missing.isEmpty { throw Trouble(L.t("err.otherAccount", missing.joined(separator: ", "))) }
+    }
+    func assign(_ person: String, to: String, from: String?) throws {
+        let parts = try parts(person), book = try loadRaw()
+        guard let g = book.groups.first(where: { $0.id == to }) else { throw Trouble(L.t("err.goneGroup")) }
+        let there = parts.contains { g.members.contains($0.identifier) }
+        // Contrôle avant toute écriture : sans fiche dans le compte d'arrivée, rien n'est retiré de la liste de départ.
+        guard let c = parts.first(where: { x in book.people.contains { $0.id == x.identifier && $0.accounts.contains(g.account) } }) else { throw Trouble(L.t("err.otherAccount", g.name)) }
+        let leaving = from == to ? [] : book.groups.first { $0.id == from }.map { f in parts.filter { f.members.contains($0.identifier) } } ?? []
+        if there && leaving.isEmpty { return }
+        try run(touching: parts.map(\.identifier)) { r in
+            if !there { r.addMember(c, to: try group(to)) }
+            if let from { for x in leaving { r.removeMember(x, from: try group(from)) } }
+        }
+        guard try !(members(to) ?? []).isDisjoint(with: parts.map(\.identifier)) else { throw Trouble(L.t("err.assign", g.name)) }
     }
     func createGroup(_ name: String, account: String?) throws { let g = CNMutableGroup(); g.name = name; try run { $0.add(g, toContainerWithIdentifier: account) } }
 
@@ -409,6 +425,12 @@ final class DemoBackend: ContactBackend, @unchecked Sendable {
     func create(_ p: Person, account: String?) -> String { var n = p; n.accounts = [account ?? book.accounts[0].id]; book.people.append(n); return n.id }
     func delete(_ id: String) throws { book.people.remove(at: try at(id)); for i in book.groups.indices { book.groups[i].members.removeAll { $0 == id } } }
     func setGroups(_ person: String, _ groups: Set<String>) { for i in book.groups.indices { book.groups[i].members.removeAll { $0 == person }; if groups.contains(book.groups[i].id) { book.groups[i].members.append(person) } } }
+    func assign(_ person: String, to: String, from: String?) throws {
+        guard let i = book.groups.firstIndex(where: { $0.id == to }) else { throw Trouble(L.t("err.goneGroup")) }
+        guard book.people[try at(person)].accounts.contains(book.groups[i].account) else { throw Trouble(L.t("err.otherAccount", book.groups[i].name)) }
+        if !book.groups[i].members.contains(person) { book.groups[i].members.append(person) }
+        if let from, from != to, let j = book.groups.firstIndex(where: { $0.id == from }) { book.groups[j].members.removeAll { $0 == person } }
+    }
     func createGroup(_ name: String, account: String?) { book.groups.append(ContactGroup(id: UUID().uuidString, name: name, account: account ?? book.accounts[0].id, members: [])) }
     var canUndoClean: Bool { before != nil }
     func undoClean() throws -> CleanResult { guard let b = before else { throw Trouble(L.t("err.noUndo")) }; book = b; before = nil; return CleanResult(done: 1) }

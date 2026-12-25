@@ -208,6 +208,24 @@ final class AppModel: ObservableObject {
         toastTask = Task { try? await Task.sleep(for: .seconds(ok ? 2.6 : 6)); if !Task.isCancelled { self.toast = nil } }
     }
 
+    // MARK: glisser-déposer
+    var dragged: Person?
+    /// Liste affichée dont la fiche peut être retirée : ni une recherche, ni une liste calculée.
+    var currentGroup: ContactGroup? { if query.isEmpty, case .group(let id) = nav { return book.groups.first { $0.id == id } }; return nil }
+    /// Depuis une liste, la fiche change de liste ; ailleurs, ou avec `keep` (⌥), elle est seulement ajoutée.
+    func assign(_ p: Person, to g: ContactGroup, keep: Bool) {
+        let from = keep ? nil : currentGroup.flatMap { $0.id != g.id && $0.members.contains(p.id) ? $0 : nil }
+        if from == nil, g.members.contains(p.id) { say(L.t("t.already", p.name, g.name)); return }
+        let b = backend
+        work({ try b.assign(p.id, to: g.id, from: from?.id) }) { r in
+            self.reload()
+            switch r { case .success: self.say(from.map { L.t("t.moved", p.name, $0.name, g.name) } ?? L.t("t.added", p.name, g.name), ok: true); case .failure(let e): self.say(e.localizedDescription) }
+        }
+    }
+    func takeOut(_ p: Person, of g: ContactGroup) {
+        store(p, L.t("t.out", p.name, g.name), groups: Set(book.groups.filter { $0.id != g.id && $0.members.contains(p.id) }.map(\.id)))
+    }
+
     // MARK: suppression différée
     func remove(_ p: Person) {
         flushDelete()
