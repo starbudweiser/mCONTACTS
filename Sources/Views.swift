@@ -9,7 +9,9 @@ struct ZoomedRoot: View {
 struct RootView: View {
     @ObservedObject var m = AppModel.shared
     static let sidebarWidth = 270.0
+    static let listWidth = 350.0, listLeast = 280.0, listMost = 520.0, cardLeast = 360.0
     @AppStorage("largeurBarre") private var sidebar = RootView.sidebarWidth
+    @AppStorage("largeurListe") private var list = RootView.listWidth
     var body: some View {
         VStack(spacing: 0) {
             TitleBand(name: Brand.name).overlay(alignment: .trailing) {
@@ -22,13 +24,17 @@ struct RootView: View {
             }.overlay(alignment: .bottom) { Messages().padding(.bottom, 20) }
         }.background(Socle.C.bg).ignoresSafeArea(.container, edges: .top).id(L.code)
     }
-    private var content: some View {
-        HStack(spacing: 0) {
+    /// Largeur maximale de la liste : la fiche garde toujours sa place, même fenêtre réduite ou barre latérale élargie.
+    static func listLimit(total: Double, sidebar: Double) -> Double { min(listMost, max(listLeast, total - 16 - sidebar - 16 - cardLeast)) }
+    private var content: some View { GeometryReader { g in columns(Self.listLimit(total: g.size.width, sidebar: sidebar)) } }
+    private func columns(_ limit: Double) -> some View {
+        let shown = Binding(get: { min(limit, max(Self.listLeast, list)) }, set: { list = $0 })
+        return HStack(spacing: 0) {
             Sidebar().frame(width: sidebar)
             ColumnHandle(width: $sidebar, range: 200...380, standard: Self.sidebarWidth)
             VStack(spacing: 8) {
                 CommandBar(pop: false).panel()
-                HStack(spacing: 8) {
+                HStack(spacing: 0) {
                     VStack(spacing: 0) {
                         HStack(spacing: 8) {
                             Text(m.query.isEmpty ? m.title(m.nav) : L.t("results")).f(16, .bold).foregroundStyle(Socle.C.textStrong).lineLimit(2)
@@ -36,7 +42,8 @@ struct RootView: View {
                             Button { m.query = ""; m.focusTick += 1; m.say(L.t("t.newHint")) } label: { Label(L.t("new"), systemImage: "plus") }.buttonStyle(Pill())
                         }.padding(EdgeInsets(top: 12, leading: 16, bottom: 10, trailing: 12))
                         PeopleList(pop: false).padding(.horizontal, 6)
-                    }.frame(width: 350).panel()
+                    }.frame(width: shown.wrappedValue).panel()
+                    ColumnHandle(width: shown, range: Self.listLeast...limit, standard: min(limit, Self.listWidth), label: "a11y.list")
                     Group { if let p = m.person(m.selected) { GeometryReader { g in ScrollView { CardView(p: p, pop: false).padding(EdgeInsets(top: 20, leading: 24, bottom: 20, trailing: 24)).frame(minHeight: g.size.height) } } } else { Color.clear } }
                         .frame(maxWidth: .infinity, maxHeight: .infinity).panel()
                 }
@@ -49,6 +56,7 @@ struct RootView: View {
 struct ColumnHandle: View {
     @Binding var width: Double
     let range: ClosedRange<Double>, standard: Double
+    var label = "a11y.column"
     @State private var start: Double?
     @State private var over = false
     var body: some View {
@@ -60,7 +68,7 @@ struct ColumnHandle: View {
                 width = min(range.upperBound, max(range.lowerBound, (from + g.translation.width / AppModel.shared.shownZoom).rounded()))
             }.onEnded { _ in start = nil })
             .onTapGesture(count: 2) { width = standard }
-            .accessibilityElement().accessibilityLabel(L.t("a11y.column")).accessibilityValue("\(Int(width))")
+            .accessibilityElement().accessibilityLabel(L.t(label)).accessibilityValue("\(Int(width))")
             .accessibilityAdjustableAction { width = min(range.upperBound, max(range.lowerBound, width + ($0 == .increment ? 20 : -20))) }
     }
 }

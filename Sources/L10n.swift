@@ -86,6 +86,7 @@ enum L {
         "sum.none": ["Aucun anniversaire proche", "No birthday soon", "Ningún cumpleaños próximo", "Nessun compleanno vicino"],
         "pop.soon": ["Anniversaires à venir", "Upcoming birthdays", "Próximos cumpleaños", "Prossimi compleanni"],
         "pop.open": ["Ouvrir la fenêtre", "Open window", "Abrir la ventana", "Apri la finestra"],
+        "a11y.list": ["Largeur de la liste des contacts", "Contact list width", "Ancho de la lista de contactos", "Larghezza dell'elenco dei contatti"],
         "a11y.column": ["Largeur de la barre latérale", "Sidebar width", "Ancho de la barra lateral", "Larghezza della barra laterale"],
         "back": ["Retour", "Back", "Volver", "Indietro"],
         "edit": ["Modifier la fiche", "Edit contact", "Editar la ficha", "Modifica scheda"],
