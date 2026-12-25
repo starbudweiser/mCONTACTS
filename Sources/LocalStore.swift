@@ -18,7 +18,17 @@ struct Settings: Codable, Equatable {
     var checkUpdates = true, autoInstall = false
 }
 
-struct LocalData: Codable { var favorites: [String] = [], recents: [String: Date] = [:], notes: [String: String] = [:], smart: [SmartList] = [] }
+struct LocalData: Codable {
+    var favorites: [String] = [], recents: [String: Date] = [:], notes: [String: String] = [:], smart: [SmartList] = []
+    /// Une fiche recréée par l'annulation d'un nettoyage change d'identifiant : favori, note et passage récent la suivent.
+    mutating func rename(_ map: [String: String]) {
+        for (old, new) in map where old != new {
+            if let i = favorites.firstIndex(of: old) { if favorites.contains(new) { favorites.remove(at: i) } else { favorites[i] = new } }
+            if let n = notes.removeValue(forKey: old) { let had = notes[new] ?? ""; notes[new] = had.isEmpty || n.contains(had) ? n : had.contains(n) ? had : had + "\n" + n }
+            if let d = recents.removeValue(forKey: old) { recents[new] = max(d, recents[new] ?? d) }
+        }
+    }
+}
 
 enum LocalStore {
     static let isDev = (Bundle.main.bundleIdentifier ?? "dev").hasSuffix("dev")

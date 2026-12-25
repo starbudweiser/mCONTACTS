@@ -84,6 +84,25 @@ enum SelfTest {
         var s = Settings(); s.write = .whatsapp
         ok("lien WhatsApp", Actions.url(.message, "06 39 98 14 27", text: "à & b", s)?.absoluteString == "whatsapp://send?phone=33639981427&text=%C3%A0%20%26%20b")
         ok("lien e-mail", Actions.url(.mail, "a@exemple.fr", text: "", s)?.absoluteString == "mailto:a@exemple.fr")
+        // Numéro déjà présent, avec l'indicatif réglé
+        var be = Person(id: "be"); be.given = "Jo"; be.phones = [Val(label: "mobile", value: "+32 470 12 34 56")]
+        if case let .find(h) = CommandParser.parse("0470123456", in: [be], code: "32") { ok("numéro +32", h.map(\.id) == ["be"]) } else { ok("numéro +32", false) }
+
+        // Après annulation, les données locales suivent la fiche recréée
+        var local = LocalData(favorites: ["a"], recents: ["a": Date()], notes: ["a": "note"])
+        local.rename(["a": "b"])
+        ok("annulation : données locales", local.favorites == ["b"] && local.notes == ["b": "note"] && local.recents["b"] != nil && local.recents["a"] == nil)
+
+        // Quitter pendant une écriture qui a besoin du fil principal (notes) : pas de blocage
+        MainActor.assumeIsolated {
+            let am = AppModel.shared; am.preview = true
+            var written = false, done = false
+            am.work({ DispatchQueue.main.sync {} }) { _ in written = true }
+            am.finish { done = true }
+            let end = Date() + 5
+            while !done && Date() < end { RunLoop.main.run(until: Date() + 0.05) }
+            ok("fermeture pendant une écriture", done && written)
+        }
         print(bad == 0 ? "OK : \(n) essais" : "\(bad) échec(s) sur \(n)")
         return bad == 0 ? 0 : 1
     }

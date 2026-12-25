@@ -35,7 +35,7 @@ enum CommandParser {
     static func nameParts(_ p: Person) -> [String] { fold([p.given, p.family, p.nickname, p.org].joined(separator: " ")).split(whereSeparator: { " -'’".contains($0) }).map(String.init) }
     static func firstMatch(_ pattern: String, _ s: String) -> String { s.range(of: pattern, options: .regularExpression).map { String(s[$0]) } ?? "" }
 
-    static func parse(_ text: String, in people: [Person]) -> Command {
+    static func parse(_ text: String, in people: [Person], code: String = "33") -> Command {
         let q = squeeze(text)
         guard !q.isEmpty else { return .none }
         let words = q.split(separator: " ").map(String.init)
@@ -63,7 +63,7 @@ enum CommandParser {
             for part in [email, phone] where !part.isEmpty { name = name.replacingOccurrences(of: part, with: "") }
             name = squeeze(name)
             if name.isEmpty {
-                let hits = people.filter { p in (!email.isEmpty && p.emails.contains { fold($0.value) == fold(email) }) || (!phone.isEmpty && p.phones.contains { Phone.key($0.value) == Phone.key(phone) }) }
+                let hits = people.filter { p in (!email.isEmpty && p.emails.contains { fold($0.value) == fold(email) }) || (!phone.isEmpty && p.phones.contains { Phone.key($0.value, code: code) == Phone.key(phone, code: code) }) }
                 return hits.isEmpty ? .create(newPerson("", phone, email)) : .find(hits)
             }
             if let p = people.first(where: { fold($0.name) == fold(name) }) { return .complete(p, phone: phone, email: email) }

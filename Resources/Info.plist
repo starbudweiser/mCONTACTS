@@ -16,7 +16,7 @@
 	<key>LSApplicationCategoryType</key><string>public.app-category.productivity</string>
 	<key>LSMinimumSystemVersion</key><string>14.0</string>
 	<key>LSUIElement</key><true/>
-	<key>NSAppleEventsUsageDescription</key><string>mCONTACTS reads the notes of duplicate contacts before merging them, so none are lost.</string>
+	<key>NSAppleEventsUsageDescription</key><string>mCONTACTS reads and restores contact notes when it edits or merges a contact that has one, so none are lost.</string>
 	<key>NSContactsUsageDescription</key><string>mCONTACTS shows your contacts and saves your changes.</string>
 	<key>NSHighResolutionCapable</key><true/>
 	<key>NSHumanReadableCopyright</key><string>© 2026 Starbudweiser</string>

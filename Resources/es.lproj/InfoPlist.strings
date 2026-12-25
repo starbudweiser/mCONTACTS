@@ -1,2 +1,2 @@
 "NSContactsUsageDescription" = "mCONTACTS muestra sus fichas y guarda sus cambios.";
-"NSAppleEventsUsageDescription" = "mCONTACTS lee las notas de las fichas duplicadas antes de reunirlas, para no perder ninguna.";
+"NSAppleEventsUsageDescription" = "mCONTACTS lee y repone las notas al modificar o reunir una ficha que tiene una, para no perder ninguna.";

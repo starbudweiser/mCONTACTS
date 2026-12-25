@@ -3,7 +3,7 @@ import AppKit
 import Contacts
 
 struct Trouble: LocalizedError { let text: String; init(_ t: String) { text = t }; var errorDescription: String? { text } }
-struct CleanResult { var done = 0; var failures: [String] = [] }
+struct CleanResult { var done = 0; var failures: [String] = []; var renamed: [String: String] = [:] }   // renamed : ancien identifiant → nouveau
 
 protocol ContactBackend: AnyObject, Sendable {
     func load() throws -> Book                 // fiches réunies par macOS, pour l'affichage
@@ -388,6 +388,7 @@ final class CNBackend: ContactBackend, @unchecked Sendable {
         }
         for id in s.created { if let c = try? raw([id])[id] { do { try run { $0.delete(c.mutableCopy() as! CNMutableContact) } } catch { result.failures.append(error.localizedDescription) } } }
         s.undone = result.failures.isEmpty; try keep(s, dir)
+        result.renamed = renamed.filter { $0.key != $0.value }
         return result
     }
 }

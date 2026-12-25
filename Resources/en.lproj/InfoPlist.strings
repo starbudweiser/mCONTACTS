@@ -1,2 +1,2 @@
 "NSContactsUsageDescription" = "mCONTACTS shows your contacts and saves your changes.";
-"NSAppleEventsUsageDescription" = "mCONTACTS reads the notes of duplicate contacts before merging them, so none are lost.";
+"NSAppleEventsUsageDescription" = "mCONTACTS reads and restores contact notes when it edits or merges a contact that has one, so none are lost.";

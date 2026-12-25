@@ -20,7 +20,7 @@ final class AppModel: ObservableObject {
     @Published var settings = LocalStore.settings() { didSet { if settings != oldValue { settingsChanged(oldValue) } } }
     @Published var local = LocalStore.load() { didSet { saveLocal() } }
     @Published var book = Book() { didSet { reindex() } }
-    @Published var query = "" { didSet { if query != oldValue { confirming = nil; command = CommandParser.parse(query, in: visible); if case let .act(_, p, _, _) = command { selected = p.id } else if case let .find(h) = command, let f = h.first { selected = f.id } } } }
+    @Published var query = "" { didSet { if query != oldValue { confirming = nil; command = CommandParser.parse(query, in: visible, code: settings.country); if case let .act(_, p, _, _) = command { selected = p.id } else if case let .find(h) = command, let f = h.first { selected = f.id } } } }
     @Published private(set) var command = Command.none
     @Published var nav = Nav.all
     @Published var selected: String?
@@ -88,7 +88,7 @@ final class AppModel: ObservableObject {
         let hidden = pendingDelete?.id
         visible = book.people.filter { $0.id != hidden }.sorted(by: before)
         byID = Dictionary(visible.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        command = CommandParser.parse(query, in: visible)
+        command = CommandParser.parse(query, in: visible, code: settings.country)
     }
     private func before(_ a: Person, _ b: Person) -> Bool {
         let k = { (p: Person) in self.settings.byFamily && !p.family.isEmpty ? "\(p.family) \(p.given)" : p.name }
@@ -175,7 +175,7 @@ final class AppModel: ObservableObject {
             }
         case .complete(let p, let phone, let email):
             var n = p
-            if !phone.isEmpty, !n.phones.contains(where: { Phone.key($0.value) == Phone.key(phone) }) { n.phones.append(Val(label: "mobile", value: Phone.pretty(phone))) }
+            if !phone.isEmpty, !n.phones.contains(where: { Phone.key($0.value, code: settings.country) == Phone.key(phone, code: settings.country) }) { n.phones.append(Val(label: "mobile", value: Phone.pretty(phone))) }
             if !email.isEmpty, !n.emails.contains(where: { fold($0.value) == fold(email) }) { n.emails.append(Val(label: "home", value: email)) }
             query = ""
             if pop { popPerson = p.id }
@@ -247,8 +247,14 @@ final class AppModel: ObservableObject {
             self.reload()
         }
     }
-    /// Avant de quitter : la suppression annoncée est menée à son terme.
-    func finish() { if let p = pendingDelete { pendingDelete = nil; deleteTask?.cancel(); let b = backend; queue.sync { try? b.delete(p.id) } } else { queue.sync {} } }
+    /// Une écriture est en cours ou une suppression attend encore.
+    var unfinished: Bool { writing > 0 || pendingDelete != nil }
+    /// Avant de quitter : la suppression annoncée est menée à son terme, puis on attend la fin des écritures.
+    /// Sans bloquer le fil principal : la lecture des notes par l'app Contacts en a besoin.
+    func finish(then: @escaping @MainActor () -> Void) {
+        flushDelete()
+        queue.async { DispatchQueue.main.async { MainActor.assumeIsolated { if self.unfinished { self.finish(then: then) } else { then() } } } }
+    }
 
     // MARK: nettoyage
     func scan() {
@@ -294,7 +300,7 @@ final class AppModel: ObservableObject {
         phase = .undoing
         let b = backend
         work({ try b.undoClean() }) { r in
-            switch r { case .success(let v): self.phase = .undone(v.failures); case .failure(let e): self.phase = .finished(0, [e.localizedDescription]) }
+            switch r { case .success(let v): self.local.rename(v.renamed); self.phase = .undone(v.failures); case .failure(let e): self.phase = .finished(0, [e.localizedDescription]) }
             self.canUndoClean = b.canUndoClean; self.reload()
         }
     }

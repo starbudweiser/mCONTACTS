@@ -100,7 +100,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let m = AppModel.shared
         var busy = m.phase == .undoing; if case .working = m.phase { busy = true }
         if busy { m.sheet = .clean; showMain(); return .terminateCancel }
-        m.finish(); return .terminateNow
+        if m.unfinished { m.finish { NSApp.terminate(nil) }; return .terminateCancel }
+        return .terminateNow
     }
 
     func refreshMenu() { NSApp.mainMenu = mainMenu() }

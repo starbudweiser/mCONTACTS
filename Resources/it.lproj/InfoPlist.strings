@@ -1,2 +1,2 @@
 "NSContactsUsageDescription" = "mCONTACTS mostra le schede e salva le modifiche.";
-"NSAppleEventsUsageDescription" = "mCONTACTS legge le note delle schede doppie prima di unirle, per non perderne nessuna.";
+"NSAppleEventsUsageDescription" = "mCONTACTS legge e ripristina le note quando modifica o unisce una scheda che ne ha una, per non perderne nessuna.";
